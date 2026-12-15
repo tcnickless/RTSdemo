@@ -26,3 +26,6 @@
 *.VC.db
 .DS_Store
 Thumbs.db
+
+# Local test artifacts
+/shots/
