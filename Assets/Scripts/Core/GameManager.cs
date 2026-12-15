@@ -42,6 +42,7 @@ namespace Riverhold
         public Transform aiRoot;
 
         public float battleTime;
+        public bool debugDisableCombat; // used by automated collision tests only
         public float incomeTimer = Cfg.IncomeInterval;
         public int incomeTickSerial;
         public int lastPlayerIncome;
@@ -138,6 +139,7 @@ namespace Riverhold
             nextEntityId = 1;
 
             battleTime = 0f;
+            debugDisableCombat = false;
             incomeTimer = Cfg.IncomeInterval;
             incomeTickSerial = 0;
             lastPlayerIncome = 0;

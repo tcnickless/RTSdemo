@@ -22,6 +22,7 @@ namespace Riverhold
         bool probePathFound, probePathBridge;
         float probePathLen;
         int probePathCount;
+        bool probeCanMoveResult;
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")]
@@ -147,6 +148,7 @@ namespace Riverhold
                 sb.Append(",\"explicit\":").Append(u.HasExplicitTarget ? "true" : "false");
                 sb.Append(",\"stage\":\"").Append(u.DebugStage).Append("\",\"guardX\":").Append(Inv(u.DebugGuard.x)).Append(",\"guardZ\":").Append(Inv(u.DebugGuard.z));
                 sb.Append(",\"pathCount\":").Append(u.DebugPathCount).Append(",\"pathIndex\":").Append(u.DebugPathIndex);
+                sb.Append(",\"blockedMoves\":").Append(u.DebugBlockedMoves);
                 sb.Append('}');
             }
             sb.Append("],");
@@ -197,7 +199,8 @@ namespace Riverhold
             sb.Append(",\"sx\":").Append(Inv(probeSx)).Append(",\"sy\":").Append(Inv(probeSy));
             sb.Append(",\"pathFound\":").Append(probePathFound ? "true" : "false");
             sb.Append(",\"pathBridge\":").Append(probePathBridge ? "true" : "false");
-            sb.Append(",\"pathLen\":").Append(Inv(probePathLen)).Append(",\"pathCount\":").Append(probePathCount).Append("},");
+            sb.Append(",\"pathLen\":").Append(Inv(probePathLen)).Append(",\"pathCount\":").Append(probePathCount);
+            sb.Append(",\"canMove\":").Append(probeCanMoveResult ? "true" : "false").Append("},");
 
             // Latest feeds (newest first) - UIManager keeps them; mirror up to three.
             sb.Append("\"feed\":[");
@@ -288,6 +291,28 @@ namespace Riverhold
                         }
                         break;
                     }
+                    case "spawnat":
+                    {
+                        int team = ParseInt(p, 1, 0);
+                        UnitType ut;
+                        if (team < 0 || team > 3 || p.Length < 5 || !System.Enum.TryParse(p[2], true, out ut)) break;
+                        if (gm.teams[team] == null || !gm.teams[team].alive) break;
+                        Vector3 pos = new Vector3(ParseFloat(p, 3, 0f), 0f, ParseFloat(p, 4, 0f));
+                        gm.CreateUnit(ut, team, pos);
+                        break;
+                    }
+                    case "move":
+                    {
+                        int id = ParseInt(p, 1, -1);
+                        if (p.Length < 4) break;
+                        Vector3 dest = new Vector3(ParseFloat(p, 2, 0f), 0f, ParseFloat(p, 3, 0f));
+                        for (int i = 0; i < gm.units.Count; i++)
+                        {
+                            var u = gm.units[i];
+                            if (u != null && u.alive && u.debugId == id) { u.OrderMove(dest); break; }
+                        }
+                        break;
+                    }
                     case "selectbuilders":
                     {
                         if (gm.selection == null) break;
@@ -315,6 +340,27 @@ namespace Riverhold
                     case "help":
                         if (gm.ui != null) gm.ui.ShowHelp(ParseInt(p, 1, 1) != 0);
                         break;
+                    case "combat":
+                        gm.debugDisableCombat = ParseInt(p, 1, 1) == 0;
+                        break;
+                    case "canmove":
+                    {
+                        int id = ParseInt(p, 1, -1);
+                        if (p.Length < 6) break;
+                        Vector3 from = new Vector3(ParseFloat(p, 2, 0f), 0f, ParseFloat(p, 3, 0f));
+                        Vector3 to = new Vector3(ParseFloat(p, 4, 0f), 0f, ParseFloat(p, 5, 0f));
+                        probeCanMoveResult = false;
+                        for (int i = 0; i < gm.units.Count; i++)
+                        {
+                            var u = gm.units[i];
+                            if (u != null && u.alive && u.debugId == id)
+                            {
+                                probeCanMoveResult = u.DebugCanMoveTo(from, to);
+                                break;
+                            }
+                        }
+                        break;
+                    }
                     case "project":
                     {
                         float wx = ParseFloat(p, 1, 0f), wz = ParseFloat(p, 2, 0f);

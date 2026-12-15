@@ -304,6 +304,7 @@ namespace Riverhold
 
         bool TryAcquireAuto()
         {
+            if (gm != null && gm.debugDisableCombat) return false;
             if (acquireTimer > 0f) return false;
             acquireTimer = 0.2f + Random.value * 0.1f;
 
@@ -399,6 +400,7 @@ namespace Riverhold
 
         void DoAttack(Unit tu, Building tb)
         {
+            if (gm != null && gm.debugDisableCombat) return;
             attackAnim = 0.22f;
             bool ranged = stats.Ranged;
             float dmg = stats.Damage * (tu != null ? Cfg.DamageMultiplier(type, tu.type) : 1f);
@@ -511,9 +513,57 @@ namespace Riverhold
             pathIndex = 0;
         }
 
-        bool CanStand(float x, float z)
+        /// <summary>
+        /// True when a movement from 'from' to 'to' stays on walkable terrain and does not move through
+        /// an enemy unit. Friendly units are ignored: same-team units may pass through each other.
+        /// The segment test prevents tunnelling through an enemy when a frame has a large time step.
+        /// </summary>
+        bool CanMoveTo(Vector3 from, Vector3 to)
         {
-            return Pathfinder.IsWalkableWorld(x, z);
+            if (!Pathfinder.IsWalkableWorld(to.x, to.z)) return false;
+            if (gm == null) return true;
+
+            float dx = to.x - from.x;
+            float dz = to.z - from.z;
+            float len2 = dx * dx + dz * dz;
+
+            for (int i = 0; i < gm.units.Count; i++)
+            {
+                var other = gm.units[i];
+                if (other == null || other == this || !other.alive || other.team == team) continue;
+
+                float minD = stats.Radius + other.stats.Radius + 0.02f;
+                float minSq = minD * minD;
+                float px = other.transform.position.x;
+                float pz = other.transform.position.z;
+                float fx = px - from.x;
+                float fz = pz - from.z;
+                float d0sq = fx * fx + fz * fz;
+
+                // If the units are already touching, allow moving away from each other but not deeper in.
+                if (d0sq < minSq)
+                {
+                    float tx = px - to.x;
+                    float tz = pz - to.z;
+                    if (tx * tx + tz * tz < d0sq - 0.00001f) return false;
+                    continue;
+                }
+
+                // Destination is inside the enemy's collision radius.
+                float endX = px - to.x;
+                float endZ = pz - to.z;
+                if (endX * endX + endZ * endZ < minSq) return false;
+
+                // Swept test against the movement segment.
+                if (len2 > 0.000001f)
+                {
+                    float t = Mathf.Clamp01((fx * dx + fz * dz) / len2);
+                    float cx = fx - dx * t;
+                    float cz = fz - dz * t;
+                    if (cx * cx + cz * cz < minSq) return false;
+                }
+            }
+            return true;
         }
 
         bool MoveAlongPath(float speed, float dt)
@@ -537,36 +587,37 @@ namespace Riverhold
                 Vector3 cur = new Vector3(pos.x, 0f, pos.z);
                 Vector3 d = wp - cur;
                 float dist = d.magnitude;
-                if (dist <= step && pathIndex < path.Count - 1)
-                {
-                    pos.x = wp.x;
-                    pos.z = wp.z;
-                    step -= dist;
-                    pathIndex++;
-                    continue;
-                }
                 if (dist > 0.0001f)
                 {
                     Vector3 dir = d / dist;
                     faceDir = dir;
                     float moveAmt = Mathf.Min(step, dist);
                     Vector3 next = cur + dir * moveAmt;
-                    if (CanStand(next.x, next.z))
+                    Vector3 nextX = new Vector3(next.x, 0f, cur.z);
+                    Vector3 nextZ = new Vector3(cur.x, 0f, next.z);
+                    if (CanMoveTo(cur, next))
                     {
                         pos.x = next.x;
-                        pos.z = next.z;
-                    }
-                    else if (CanStand(next.x, cur.z))
-                    {
-                        pos.x = next.x;
-                    }
-                    else if (CanStand(cur.x, next.z))
-                    {
                         pos.z = next.z;
                     }
                     else
                     {
-                        break;
+                        DebugBlockedMoves++;
+                        bool slideX = Mathf.Abs(nextX.x - cur.x) > 0.00001f && CanMoveTo(cur, nextX);
+                        bool slideZ = Mathf.Abs(nextZ.z - cur.z) > 0.00001f && CanMoveTo(cur, nextZ);
+                        if (slideX)
+                        {
+                            // Slide along the blocker rather than passing through it.
+                            pos.x = next.x;
+                        }
+                        else if (slideZ)
+                        {
+                            pos.z = next.z;
+                        }
+                        else
+                        {
+                            break;
+                        }
                     }
                     if (dist - moveAmt <= 0.08f && pathIndex < path.Count)
                     {
@@ -610,17 +661,20 @@ namespace Riverhold
             {
                 if (push.sqrMagnitude > 1f) push.Normalize();
                 Vector3 delta = push * (factor * 1.9f * dt);
+                Vector3 from = new Vector3(p.x, 0f, p.z);
                 Vector3 cand = new Vector3(p.x + delta.x, 0f, p.z + delta.z);
-                if (CanStand(cand.x, cand.z))
+                Vector3 candX = new Vector3(p.x + delta.x, 0f, p.z);
+                Vector3 candZ = new Vector3(p.x, 0f, p.z + delta.z);
+                if (CanMoveTo(from, cand))
                 {
                     p.x = cand.x;
                     p.z = cand.z;
                 }
-                else if (CanStand(p.x + delta.x, p.z))
+                else if (CanMoveTo(from, candX))
                 {
                     p.x += delta.x;
                 }
-                else if (CanStand(p.x, p.z + delta.z))
+                else if (CanMoveTo(from, candZ))
                 {
                     p.z += delta.z;
                 }
@@ -682,6 +736,8 @@ namespace Riverhold
         public Vector3 DebugGuard { get { return guardPos; } }
         public int DebugPathCount { get { return path.Count; } }
         public int DebugPathIndex { get { return pathIndex; } }
+        public int DebugBlockedMoves;
+        public bool DebugCanMoveTo(Vector3 from, Vector3 to) { return CanMoveTo(from, to); }
         public string DebugStage
         {
             get

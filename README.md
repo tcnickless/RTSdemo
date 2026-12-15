@@ -39,6 +39,7 @@
 - **Army production.** A completed **Barracks** trains **Archers**, **Soldiers** and **Cavalry** with a visible queue, costs and build timers. A Castle can train replacement Builders.
 - **Passive farm income.** Every completed Farm generates **+25 gold every 3 seconds**. The HUD shows current income per tick and a countdown to the next payout.
 - **Rock-paper-scissors combat.** Soldiers deal bonus damage to Cavalry, Cavalry to Archers, and Archers to Soldiers. Units auto-acquire nearby enemies, chase within a leash and return to their guard point.
+- **Team-aware unit collision.** Enemy units physically block movement (with swept collision so fast units cannot tunnel through them), while same-team units can pass through each other.
 - **Castle elimination rule.** When a team's Castle is destroyed, that team is eliminated: all of its units and buildings are removed. The player wins once every rival realm is eliminated; the player loses if their own Castle falls.
 - **Full RTS interface.** Box selection, shift-add selection, right-click move/attack/assist, formation moves, building placement ghost with validity feedback, health bars, construction/training progress, live minimap with camera viewport and click-to-jump, dispatches feed, pause menu, help overlay and a post-match stats screen.
 
@@ -252,6 +253,7 @@ Verified in headless Chromium against the built WebGL player (49/49 checks, zero
 - Pause, resume, field manual and return to main menu.
 - Three independent AIs developing simultaneously: each built its own Barracks and four Farms, trained its own army, and launched its first wave at a different rival (`3`, `1`, `0`).
 - Castle destruction wipes out every unit and building of that team and removes its AI controller; all rival castles eliminated -> victory; player Castle destroyed -> defeat; Play Again recreates a fresh 3-opponent match.
+- Team-aware collision: a unit ordered through a friendly unit reaches its destination, while a unit ordered through an enemy unit is stopped without crossing its center (minimum separation maintained, no tunnelling).
 - The packaged itch.io zip was extracted and smoke-tested separately through menu, lobby, battle start and active AI.
 
 ## License
