@@ -22,8 +22,9 @@ Two rivers cut the land into four equal quadrants. Four wooden bridges are the o
 ### How it plays
 
 - **Start with a Castle and two Builders.** Your Castle is your lifeline: if it is destroyed, your entire team is wiped out.
-- **Build an economy.** Builders construct Barracks and Farms. Every completed Farm pays **+25 gold every 3 seconds**.
+- **Build an economy.** Builders construct Barracks, Farms and Towers. Every completed Farm pays **+25 gold every 3 seconds**.
 - **Raise an army.** A Barracks trains **Archers**, **Soldiers** and **Cavalry**. Each counters another type: Soldiers beat Cavalry, Cavalry beat Archers, Archers beat Soldiers.
+- **Hold the line with towers.** Defense Towers automatically fire at the nearest enemy within 10.5 range. Place them to protect bridges, farms and your Castle.
 - **Cross the bridges.** March your army over the rivers, break the enemy Castle and move on to the next realm.
 - **Last realm standing wins.** Rival AIs fight each other too, so the battlefield never stays still.
 
@@ -40,7 +41,7 @@ Two rivers cut the land into four equal quadrants. Four wooden bridges are the o
 | Left-click | Select a unit or building |
 | Left-drag | Box-select units |
 | Right-click | Move, attack or assist construction |
-| B / F | Build Barracks / Farm (Builder selected) |
+| B / F / T | Build Barracks / Farm / Tower (Builder selected) |
 | 1 / 2 / 3 | Train Archer / Soldier / Cavalry (Barracks) |
 | W A S D / arrows / screen edge | Pan camera |
 | Mouse wheel / middle-drag | Zoom / pan |
@@ -48,14 +49,15 @@ Two rivers cut the land into four equal quadrants. Four wooden bridges are the o
 | Esc | Cancel placement, close help or pause |
 | F1 | Field manual |
 
-Select a Builder and press **B** to place a Barracks (150 gold) or **F** to place a Farm (100 gold), then click open ground. Select a Barracks and press **1**, **2** or **3** to queue troops.
+Select a Builder and press **B** to place a Barracks (150 gold), **F** to place a Farm (100 gold) or **T** to place a Tower (125 gold), then click open ground. Select a Barracks and press **1**, **2** or **3** to queue troops.
 
 ### Features
 
 - Full main menu, pre-match lobby, pause menu, field manual, dispatches feed and post-match stats
 - Runtime-drawn 3D battlefield with animated rivers, wooden bridges and four distinct realms
 - Live minimap with click-and-drag camera control
-- Independent AI commanders with their own build orders, production cycles and attack waves
+- Independent AI commanders with their own build orders, defense towers, production cycles and attack waves
+- Constructible ranged defense Towers with automatic enemy targeting and projectiles
 - Balanced free-for-all rules: every active realm starts with 300 gold, a Castle and two Builders
 - Mouse and keyboard controls; 1600 x 900 responsive layout
 

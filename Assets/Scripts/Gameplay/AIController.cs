@@ -64,6 +64,7 @@ namespace Riverhold
             int queuedBuilders = gm.QueuedCount(castle, UnitType.Builder);
             int barracksTotal = gm.CountBuildings(teamId, BuildingType.Barracks, false);
             int farmsTotal = gm.CountBuildings(teamId, BuildingType.Farm, false);
+            int towersTotal = gm.CountBuildings(teamId, BuildingType.Tower, false);
             int army = gm.CountArmy(teamId);
             int queuedArmy = gm.CountQueuedArmy(teamId);
 
@@ -82,11 +83,22 @@ namespace Riverhold
                     if (team.gold >= Cfg.BuildingCost(BuildingType.Barracks))
                         TryStartBuilding(BuildingType.Barracks);
                 }
-                else if (farmsTotal < DesiredFarms)
+                else
                 {
-                    bool armyReadyForNextFarm = (army + queuedArmy) >= farmsTotal;
-                    if (armyReadyForNextFarm && team.gold >= Cfg.BuildingCost(BuildingType.Farm))
-                        TryStartBuilding(BuildingType.Farm);
+                    // One tower after the second farm, a second once the economy is complete.
+                    int desiredTowers = farmsTotal >= DesiredFarms ? 2 : (farmsTotal >= 2 ? 1 : 0);
+                    bool canSpareForTower = (army + queuedArmy) >= 2 + towersTotal * 2;
+                    if (towersTotal < desiredTowers && canSpareForTower &&
+                        team.gold >= Cfg.BuildingCost(BuildingType.Tower))
+                    {
+                        TryStartBuilding(BuildingType.Tower);
+                    }
+                    else if (farmsTotal < DesiredFarms)
+                    {
+                        bool armyReadyForNextFarm = (army + queuedArmy) >= farmsTotal;
+                        if (armyReadyForNextFarm && team.gold >= Cfg.BuildingCost(BuildingType.Farm))
+                            TryStartBuilding(BuildingType.Farm);
+                    }
                 }
             }
 

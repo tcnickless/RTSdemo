@@ -9,10 +9,12 @@ namespace Riverhold
         public GameObject scaffold;
         public Transform coinPivot;
         public float coinBaseY;
+        public Transform crystalPivot;
+        public float crystalBaseY;
         public float barHeight;
     }
 
-    /// <summary>Hand-built primitive models for the three building types.</summary>
+    /// <summary>Hand-built primitive models for the four building types.</summary>
     public static class BuildingVisuals
     {
         static readonly Color StoneDark = Cfg.Hex("#7D818A");
@@ -124,6 +126,62 @@ namespace Riverhold
                 }
                 Prims.AddCube(t, "CrateA", new Vector3(1.25f, 0.54f, -1.4f), new Vector3(0.48f, 0.42f, 0.48f), mWood);
                 Prims.AddCube(t, "CrateB", new Vector3(1.5f, 0.46f, -0.95f), new Vector3(0.34f, 0.34f, 0.34f), mWoodDark);
+            }
+            else if (type == BuildingType.Tower)
+            {
+                refs.barHeight = Cfg.Building(BuildingType.Tower).BarHeight;
+                Material mCrystal = Prims.Mat(Cfg.Shade(teamColor, 1.3f), 0.6f, 0.1f);
+                Material mCrystalCore = Prims.Mat("#FFEFA8", 0.55f, 0.1f);
+
+                Prims.AddCube(t, "Plinth", new Vector3(0f, 0.17f, 0f), new Vector3(2.8f, 0.34f, 2.8f), mStoneDark);
+                Prims.AddCube(t, "PlinthTrim", new Vector3(0f, 0.38f, 0f), new Vector3(2.5f, 0.12f, 2.5f), mStoneLight);
+                Prims.AddCyl(t, "Shaft", new Vector3(0f, 1.95f, 0f), 0.88f, 3.0f, mStone);
+                Prims.AddCyl(t, "ShaftBase", new Vector3(0f, 0.61f, 0f), 1.06f, 0.36f, mStoneDark);
+                Prims.AddCyl(t, "BandLow", new Vector3(0f, 1.25f, 0f), 1.0f, 0.15f, mStoneDark);
+                Prims.AddCyl(t, "BandMid", new Vector3(0f, 2.25f, 0f), 1.0f, 0.14f, mStoneDark);
+                Prims.AddCyl(t, "BandHigh", new Vector3(0f, 3.3f, 0f), 1.0f, 0.14f, mStoneDark);
+                Prims.AddCyl(t, "Top", new Vector3(0f, 3.62f, 0f), 1.25f, 0.28f, mStoneLight);
+
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i / 8f * Mathf.PI * 2f;
+                    Vector3 p = new Vector3(Mathf.Cos(a) * 1.06f, 3.86f, Mathf.Sin(a) * 1.06f);
+                    Prims.AddCube(t, "Battlements", p, new Vector3(0.32f, 0.38f, 0.24f), mStoneDark, new Vector3(0f, -a * Mathf.Rad2Deg, 0f));
+                }
+
+                // Door and arrow slits.
+                Prims.AddCube(t, "Door", new Vector3(0f, 0.82f, -0.93f), new Vector3(0.58f, 0.95f, 0.12f), mDoor);
+                Prims.AddCube(t, "DoorLintel", new Vector3(0f, 1.36f, -0.95f), new Vector3(0.78f, 0.16f, 0.14f), mStoneDark);
+                Prims.AddCube(t, "SlitFront", new Vector3(0f, 2.2f, -0.87f), new Vector3(0.16f, 0.55f, 0.08f), mDoor);
+                Prims.AddCube(t, "SlitSide", new Vector3(0.86f, 2.75f, 0f), new Vector3(0.08f, 0.5f, 0.18f), mDoor);
+
+                // Team banners.
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Prims.AddCyl(t, "BannerPole", new Vector3(s * 0.98f, 1.35f, -0.55f), 0.04f, 1.6f, mWoodDark);
+                    Prims.AddCube(t, "Banner", new Vector3(s * 1.03f, 1.82f, -0.55f), new Vector3(0.42f, 0.58f, 0.05f), mTeam);
+                }
+
+                // Open crown of pillars around the crystal.
+                for (int i = 0; i < 4; i++)
+                {
+                    float sx = (i == 0 || i == 3) ? 1f : -1f;
+                    float sz = (i < 2) ? 1f : -1f;
+                    Prims.AddCyl(t, "CrownPost", new Vector3(sx * 0.9f, 4.12f, sz * 0.9f), 0.07f, 0.9f, mStoneDark);
+                    Prims.AddCube(t, "CrownFlag", new Vector3(sx * 0.9f, 4.55f, sz * 0.9f), new Vector3(0.28f, 0.3f, 0.05f), mTeam);
+                }
+
+                // Floating spell crystal that marks the tower's firing point.
+                Prims.AddCyl(t, "CrystalPole", new Vector3(0f, 3.95f, 0f), 0.06f, 0.55f, mWoodDark);
+                var crystal = new GameObject("CrystalPivot");
+                crystal.transform.SetParent(t, false);
+                crystal.transform.localPosition = new Vector3(0f, 4.45f, 0f);
+                refs.crystalPivot = crystal.transform;
+                refs.crystalBaseY = 4.45f;
+                Prims.AddSphere(crystal.transform, "Crystal", Vector3.zero, 0.58f, mCrystal);
+                Prims.AddSphere(crystal.transform, "CrystalCore", Vector3.zero, 0.26f, mCrystalCore);
+                Prims.AddCube(crystal.transform, "ShardA", new Vector3(0.4f, 0.16f, 0.1f), new Vector3(0.14f, 0.14f, 0.14f), mCrystal, new Vector3(0f, 25f, 35f));
+                Prims.AddCube(crystal.transform, "ShardB", new Vector3(-0.36f, -0.18f, -0.12f), new Vector3(0.11f, 0.11f, 0.11f), mCrystal, new Vector3(0f, 20f, -25f));
             }
             else
             {

@@ -196,6 +196,7 @@ namespace Riverhold
             {
                 if (Input.GetKeyDown(KeyCode.B)) BeginPlacement(BuildingType.Barracks);
                 else if (Input.GetKeyDown(KeyCode.F)) BeginPlacement(BuildingType.Farm);
+                else if (Input.GetKeyDown(KeyCode.T)) BeginPlacement(BuildingType.Tower);
             }
 
             var b = gm.selection.Building;

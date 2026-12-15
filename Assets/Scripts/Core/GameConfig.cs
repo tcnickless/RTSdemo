@@ -4,7 +4,7 @@ namespace Riverhold
 {
     public enum Phase { MainMenu, Lobby, Battle, Ended }
     public enum UnitType { Builder = 0, Archer = 1, Soldier = 2, Cavalry = 3 }
-    public enum BuildingType { Castle = 0, Barracks = 1, Farm = 2 }
+    public enum BuildingType { Castle = 0, Barracks = 1, Farm = 2, Tower = 3 }
 
     public class UnitStats
     {
@@ -35,6 +35,9 @@ namespace Riverhold
         public float Footprint;
         public float BuildTime;
         public float BarHeight;
+        public float Range;
+        public float Damage;
+        public float AttackCooldown;
     }
 
     /// <summary>Central balance, palette and map constants for Riverhold.</summary>
@@ -79,7 +82,7 @@ namespace Riverhold
         static readonly Color[] TeamColors = new Color[4];
 
         static readonly UnitStats[] Units = new UnitStats[4];
-        static readonly BuildingStats[] Buildings = new BuildingStats[3];
+        static readonly BuildingStats[] Buildings = new BuildingStats[4];
 
         public static readonly UnitType[] BarracksUnits = { UnitType.Archer, UnitType.Soldier, UnitType.Cavalry };
 
@@ -133,6 +136,13 @@ namespace Riverhold
                 Type = BuildingType.Farm, Name = "Farm",
                 Description = "Passive income: +25 gold every 3 seconds. Build more Farms to grow your economy.",
                 Cost = 100, MaxHp = 500f, Footprint = 1.6f, BuildTime = 5.5f, BarHeight = 2.9f
+            };
+            Buildings[(int)BuildingType.Tower] = new BuildingStats
+            {
+                Type = BuildingType.Tower, Name = "Tower",
+                Description = "Defensive tower. Fires bolts at the nearest enemy within 10.5 range. Protect it with your army.",
+                Cost = 125, MaxHp = 900f, Footprint = 1.55f, BuildTime = 7f, BarHeight = 5.3f,
+                Range = 10.5f, Damage = 22f, AttackCooldown = 1.4f
             };
         }
 

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Riverhold
 {
-    /// <summary>A castle, barracks or farm. Also owns construction progress and unit training queues.</summary>
+    /// <summary>A castle, barracks, farm or defense tower. Owns construction, training and tower fire.</summary>
     public class Building : MonoBehaviour
     {
         public BuildingType type;
@@ -26,6 +26,9 @@ namespace Riverhold
         GameObject scaffold;
         Transform coinPivot;
         float coinBaseY;
+        Transform crystalPivot;
+        float crystalBaseY;
+        float attackCooldown;
         GameObject selBox;
         Color teamColor;
 
@@ -69,6 +72,8 @@ namespace Riverhold
             scaffold = refs.scaffold;
             coinPivot = refs.coinPivot;
             coinBaseY = refs.coinBaseY;
+            crystalPivot = refs.crystalPivot;
+            crystalBaseY = refs.crystalBaseY;
             if (coinPivot != null) coinPivot.gameObject.SetActive(complete);
             if (complete)
             {
@@ -115,7 +120,11 @@ namespace Riverhold
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
             if (!complete) UpdateConstruction(dt);
-            else UpdateProduction(dt);
+            else
+            {
+                UpdateProduction(dt);
+                if (type == BuildingType.Tower) UpdateTowerCombat(dt);
+            }
             UpdateVisuals(dt);
         }
 
@@ -153,7 +162,10 @@ namespace Riverhold
                 gm.AddFeed(stats.Name + " completed.", Cfg.UiGold);
                 if (type == BuildingType.Farm)
                     gm.AddFeed("Farm online: +25 gold every 3 seconds.", Cfg.UiText);
+                else if (type == BuildingType.Tower)
+                    gm.AddFeed("Tower online: firing at enemies within 10.5 range.", Cfg.UiText);
             }
+            if (type == BuildingType.Tower) attackCooldown = 0.2f;
             // Neighbouring builders are released automatically on their next update.
         }
 
@@ -185,6 +197,43 @@ namespace Riverhold
             prodRemaining = queue.Count > 0 ? Cfg.Unit(queue[0]).TrainTime : 0f;
         }
 
+        void UpdateTowerCombat(float dt)
+        {
+            if (stats.AttackCooldown <= 0f) return;
+            attackCooldown -= dt;
+            if (attackCooldown > 0f) return;
+
+            Unit target = null;
+            float bestSq = stats.Range * stats.Range;
+            for (int i = 0; i < gm.units.Count; i++)
+            {
+                var u = gm.units[i];
+                if (u == null || !u.alive || u.team == team) continue;
+                Vector3 d = u.Pos2D - Centre;
+                d.y = 0f;
+                float sq = d.sqrMagnitude;
+                if (sq <= bestSq)
+                {
+                    bestSq = sq;
+                    target = u;
+                }
+            }
+
+            if (target == null)
+            {
+                attackCooldown = 0.2f;
+                return;
+            }
+
+            attackCooldown = stats.AttackCooldown;
+            Vector3 from = transform.position + Vector3.up * (stats.BarHeight - 0.9f);
+            var go = new GameObject("TowerBolt");
+            go.transform.SetParent(gm.fxRoot, false);
+            var p = go.AddComponent<Projectile>();
+            p.Init(from, target, null, stats.Damage, team, true);
+            Fx.Hit(from, Cfg.Shade(teamColor, 1.35f), 2);
+        }
+
         void UpdateVisuals(float dt)
         {
             if (!complete)
@@ -198,6 +247,15 @@ namespace Riverhold
                 Vector3 lp = coinPivot.localPosition;
                 lp.y = coinBaseY + Mathf.Sin(Time.time * 2.2f + transform.position.x * 0.3f + transform.position.z * 0.2f) * 0.12f;
                 coinPivot.localPosition = lp;
+            }
+            else if (type == BuildingType.Tower && crystalPivot != null)
+            {
+                crystalPivot.Rotate(0f, 55f * dt, 0f, Space.Self);
+                Vector3 lp = crystalPivot.localPosition;
+                lp.y = crystalBaseY + Mathf.Sin(Time.time * 2.8f + transform.position.x * 0.4f + transform.position.z * 0.2f) * 0.08f;
+                crystalPivot.localPosition = lp;
+                float pulse = 1f + Mathf.Sin(Time.time * 4f + transform.position.x) * 0.04f;
+                crystalPivot.localScale = Vector3.one * pulse;
             }
         }
 

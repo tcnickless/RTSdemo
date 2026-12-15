@@ -32,10 +32,11 @@
 
 - **Main menu** with title, battlefield briefing and a prominent **Start Skirmish** prompt (plus a How to Play field manual).
 - **Pre-match lobby** where you choose **1, 2 or 3 AI opponents**. Each opponent occupies its own quadrant and is active or inactive accordingly.
-- **Independent AI commanders.** Every computer opponent has its own `AIController` instance with its own economy, build order, production cycle, target selection, timers and random seed. Opponents are not scripted as a group and may attack each other as well as the player.
+- **Independent AI commanders.** Every computer opponent has its own `AIController` instance with its own economy, build order, production cycle, defense towers, target selection, timers and random seed. Opponents are not scripted as a group and may attack each other as well as the player.
 - **One balanced map.** The 88 x 88 battlefield is rotationally symmetric: two rivers cross at the centre and divide the land into four equal quadrants. Four wooden bridges are the only crossings. Starting positions, resource access and bridge distances are identical for every realm.
 - **Starting forces.** Every active team begins with one **Castle** and **two Builders** plus 300 gold.
-- **Construction.** Builders can place and construct **Barracks** (150 gold) and **Farms** (100 gold). Builders walk to the site and build automatically; extra Builders speed construction. Unfinished sites can be assisted by right-clicking them with Builders selected.
+- **Construction.** Builders can place and construct **Barracks** (150 gold), **Farms** (100 gold) and **Towers** (125 gold). Builders walk to the site and build automatically; extra Builders speed construction. Unfinished sites can be assisted by right-clicking them with Builders selected.
+- **Ranged defense towers.** A completed Tower automatically fires 22-damage bolts at the nearest enemy within **10.5 range**, with a 1.4-second cooldown. Towers are static, have 900 HP and are built by Builders with **T**.
 - **Army production.** A completed **Barracks** trains **Archers**, **Soldiers** and **Cavalry** with a visible queue, costs and build timers. A Castle can train replacement Builders.
 - **Passive farm income.** Every completed Farm generates **+25 gold every 3 seconds**. The HUD shows current income per tick and a countdown to the next payout.
 - **Rock-paper-scissors combat.** Soldiers deal bonus damage to Cavalry, Cavalry to Archers, and Archers to Soldiers. Units auto-acquire nearby enemies, chase within a leash and return to their guard point.
@@ -53,7 +54,7 @@
 | Right-click ground | Move selected units (formation) |
 | Right-click enemy | Attack that unit or building |
 | Right-click unfinished site (Builders selected) | Assist construction |
-| B / F | Build Barracks / Farm (Builder selected) |
+| B / F / T | Build Barracks / Farm / Tower (Builder selected) |
 | 1 / 2 / 3 | Train Archer / Soldier / Cavalry (Barracks); 1 trains a Builder at the Castle |
 | W A S D / arrow keys / screen edge | Pan camera |
 | Mouse wheel | Zoom |
@@ -73,12 +74,13 @@
 | Cavalry | 135g / 9s | 235 | 25 | 1.75 | 5.9 | 1.5x vs Archers |
 | Barracks | 150g / 8s build | 950 | - | - | - | Trains the army; 5-slot queue |
 | Farm | 100g / 5.5s build | 500 | - | - | - | +25 gold every 3 seconds |
+| Tower | 125g / 7s build | 900 | 22 | 10.5 | - | Auto-fires at the nearest enemy every 1.4s |
 | Castle | - | 2600 | - | - | - | Loss eliminates the whole team |
 
 - Starting gold: **300** for every active team.
 - Unit cap: **45** per team.
 - All teams are hostile to one another (free-for-all skirmish).
-- AI commanders target a randomly chosen living rival when they launch a wave, keep a small home guard, retrain lost Builders and rebuild a destroyed Barracks.
+- AI commanders target a randomly chosen living rival when they launch a wave, keep a small home guard, retrain lost Builders, rebuild a destroyed Barracks and add one or two defense towers as their economy grows.
 
 ## The map
 
@@ -250,6 +252,7 @@ Verified in headless Chromium against the built WebGL player (49/49 checks, zero
 - Real mouse selection of a Builder, Barracks placement via the command card and world click, hotkey **F** for Farm placement, and builders completing both buildings.
 - Farm passive income: exactly +25 gold per completed Farm every 3 simulated seconds.
 - Training an Archer from the Barracks (cost, queue, spawn).
+- Defense Tower placement via hotkey **T**, construction completion, selection UI, and automatic projectile fire damaging and killing an enemy inside its 10.5 range.
 - Pause, resume, field manual and return to main menu.
 - Three independent AIs developing simultaneously: each built its own Barracks and four Farms, trained its own army, and launched its first wave at a different rival (`3`, `1`, `0`).
 - Castle destruction wipes out every unit and building of that team and removes its AI controller; all rival castles eliminated -> victory; player Castle destroyed -> defeat; Play Again recreates a fresh 3-opponent match.

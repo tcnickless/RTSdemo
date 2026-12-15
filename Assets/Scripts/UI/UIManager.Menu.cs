@@ -447,14 +447,14 @@ namespace Riverhold
             AddHelpSection(p, colL, 228f, colW, "ECONOMY", Cfg.UiGold,
                 "Each completed Farm pays +25 gold every 3 seconds. Gold buys buildings and trains units.");
             AddHelpSection(p, colL, 324f, colW, "BUILDING", Cfg.UiGold,
-                "Select a Builder, press B for a Barracks (150g) or F for a Farm (100g), then click open ground. Builders walk over and construct. Right-click an unfinished site with Builders to help - more Builders finish faster.");
+                "Select a Builder, press B for a Barracks (150g), F for a Farm (100g) or T for a Tower (125g), then click open ground. Builders walk over and construct. Right-click an unfinished site with Builders to help - more Builders finish faster.");
 
             AddHelpSection(p, colR, 126f, colW, "ARMY", Cfg.UiGold,
                 "Select a Barracks and press 1, 2 or 3 to queue an Archer (85g), Soldier (95g) or Cavalry (135g). A Castle can train replacement Builders (60g).");
             AddHelpSection(p, colR, 250f, colW, "COUNTERS", Cfg.UiGold,
                 "Soldiers beat Cavalry. Cavalry beats Archers. Archers beat Soldiers. Mix your army and scout before committing.");
             AddHelpSection(p, colR, 346f, colW, "CONTROLS", Cfg.UiGold,
-                "Left-click: select   |   Drag: box-select\nRight-click: move / attack / assist build\nWASD, arrows or edge: pan   |   Wheel: zoom\nMiddle-drag: pan   |   Space: jump to Castle\nB / F: build   |   1-3: train\nEsc: cancel order or pause");
+                "Left-click: select   |   Drag: box-select\nRight-click: move / attack / assist build\nWASD, arrows or edge: pan   |   Wheel: zoom\nMiddle-drag: pan   |   Space: jump to Castle\nB / F / T: build   |   1-3: train\nEsc: cancel order or pause");
 
             var divider = UiKit.AddImage(p, "ColDivider", Cfg.UiLine);
             UiKit.TopLeft(divider, 448, 128, 1, 450);

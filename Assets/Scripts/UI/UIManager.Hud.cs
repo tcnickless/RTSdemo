@@ -414,7 +414,7 @@ namespace Riverhold
                     selHpFill.fillAmount = Mathf.Clamp01(b.hp / b.maxHp);
                     selHpFill.color = Cfg.TeamColor(Cfg.PlayerTeam);
                     selDesc.text = b.stats.Description;
-                    if (b.type == BuildingType.Farm)
+                    if (b.type == BuildingType.Farm || b.type == BuildingType.Tower)
                     {
                         selQueue.gameObject.SetActive(false);
                         selQueueBack.gameObject.SetActive(false);
@@ -519,9 +519,14 @@ namespace Riverhold
                 }
                 else if (b.type == BuildingType.Castle)
                 {
-                    AddUnitCard(0, UnitType.Builder, "1", 68f, Cfg.UiGold, "Builds Barracks and Farms.");
+                    AddUnitCard(0, UnitType.Builder, "1", 0f, Cfg.UiGold, "Builds Barracks, Farms and Towers.");
                     cardCount = 1;
                     BuildCommandInfo(148f, 408f, "REINFORCE", "Keep two Builders working. If yours fall, your Castle can train replacements.", true);
+                }
+                else if (b.type == BuildingType.Tower)
+                {
+                    BuildCommandInfo(0f, 556f, "RANGED DEFENSE", "The Tower automatically fires 22-damage bolts at the nearest enemy within 10.5 range. Pair it with your army to hold a flank.", false);
+                    cardCount = 0;
                 }
                 else
                 {
@@ -533,8 +538,9 @@ namespace Riverhold
             {
                 AddBuildCard(0, BuildingType.Barracks, "B", 0f, Cfg.UiGold, "Trains Archer, Soldier, Cavalry.");
                 AddBuildCard(1, BuildingType.Farm, "F", 144f, Cfg.UiGreen, "Passive income +25 every 3s.");
-                cardCount = 2;
-                BuildCommandInfo(292f, 264f, "BUILD ORDER", "Barracks first, then Farms. More Builders on a site finish it faster.", true);
+                AddBuildCard(2, BuildingType.Tower, "T", 288f, Cfg.UiSelection, "Ranged defense. Shoots enemies.");
+                cardCount = 3;
+                BuildCommandInfo(436f, 120f, "DEFENSES", "Towers fire at enemies within 10.5 range.", true);
             }
             else if (units.Count > 0)
             {
