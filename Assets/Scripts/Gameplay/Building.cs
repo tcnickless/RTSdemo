@@ -17,6 +17,8 @@ namespace Riverhold
         public float half;
         public int debugId;
         public bool selected;
+        public bool hasRallyPoint;
+        public Vector3 rallyPoint;
 
         public readonly List<UnitType> queue = new List<UnitType>();
         public float prodRemaining;
@@ -30,6 +32,7 @@ namespace Riverhold
         float crystalBaseY;
         float attackCooldown;
         GameObject selBox;
+        GameObject rallyMarker;
         Color teamColor;
 
         public Vector3 Centre { get { return new Vector3(transform.position.x, 0f, transform.position.z); } }
@@ -96,6 +99,44 @@ namespace Riverhold
         {
             selected = value;
             if (selBox != null) selBox.SetActive(value);
+            if (rallyMarker != null) rallyMarker.SetActive(value && hasRallyPoint);
+        }
+
+        /// <summary>Sets a rally point for this Barracks. Newly trained units walk here.</summary>
+        public void SetRallyPoint(Vector3 worldPosition)
+        {
+            if (!alive || type != BuildingType.Barracks) return;
+            Vector3 p = new Vector3(worldPosition.x, 0f, worldPosition.z);
+            if (!Pathfinder.IsWalkableWorld(p.x, p.z))
+                p = Pathfinder.NearestWalkablePoint(p, 12);
+            p.y = 0f;
+            rallyPoint = p;
+            hasRallyPoint = true;
+            EnsureRallyMarker();
+            UpdateRallyMarkerPosition();
+            if (rallyMarker != null) rallyMarker.SetActive(selected);
+        }
+
+        void EnsureRallyMarker()
+        {
+            if (rallyMarker != null) return;
+            rallyMarker = new GameObject("RallyMarker");
+            rallyMarker.transform.SetParent(transform, false);
+            var mTeam = Prims.Mat(teamColor, 0.22f, 0f);
+            var mGold = Prims.Mat(Cfg.UiGold, 0.4f, 0f);
+            Prims.AddCyl(rallyMarker.transform, "Base", new Vector3(0f, 0.04f, 0f), 0.62f, 0.06f, mGold);
+            Prims.AddCyl(rallyMarker.transform, "Pole", new Vector3(0f, 0.78f, 0f), 0.035f, 1.4f, mTeam);
+            Prims.AddCube(rallyMarker.transform, "Flag", new Vector3(0.29f, 1.38f, 0f), new Vector3(0.52f, 0.34f, 0.05f), mTeam);
+            Prims.AddSphere(rallyMarker.transform, "Finial", new Vector3(0f, 1.49f, 0f), 0.13f, mGold);
+            rallyMarker.SetActive(false);
+        }
+
+        void UpdateRallyMarkerPosition()
+        {
+            if (rallyMarker == null) return;
+            Vector3 local = transform.InverseTransformPoint(new Vector3(rallyPoint.x, 0f, rallyPoint.z));
+            local.y = 0.07f;
+            rallyMarker.transform.localPosition = local;
         }
 
         public bool Enqueue(UnitType unitType)
@@ -187,6 +228,8 @@ namespace Riverhold
                 var u = gm.CreateUnit(produced, team, sp);
                 if (u != null)
                 {
+                    if (type == BuildingType.Barracks && hasRallyPoint)
+                        u.OrderMove(rallyPoint);
                     if (team == Cfg.PlayerTeam)
                     {
                         Sfx.Play(Sfx.Trained, 0.75f);

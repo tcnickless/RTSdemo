@@ -171,6 +171,8 @@ namespace Riverhold
                 sb.Append("\"x\":").Append(Inv(b.transform.position.x)).Append(",\"z\":").Append(Inv(b.transform.position.z));
                 sb.Append(",\"sx\":").Append(Inv(sp.x)).Append(",\"sy\":").Append(Inv(sp.y));
                 sb.Append(",\"selected\":").Append(b.selected ? "true" : "false");
+                sb.Append(",\"hasRally\":").Append(b.hasRallyPoint ? "true" : "false");
+                sb.Append(",\"rallyX\":").Append(Inv(b.rallyPoint.x)).Append(",\"rallyZ\":").Append(Inv(b.rallyPoint.z));
                 sb.Append('}');
             }
             sb.Append("],");

@@ -40,7 +40,9 @@ Two rivers cut the land into four equal quadrants. Four wooden bridges are the o
 | --- | --- |
 | Left-click | Select a unit or building |
 | Left-drag | Box-select units |
+| Double-click a unit | Select all units of that type you own |
 | Right-click | Move, attack or assist construction |
+| Right-click ground with Barracks selected | Set the Barracks rally point |
 | B / F / T | Build Barracks / Farm / Tower (Builder selected) |
 | 1 / 2 / 3 | Train Archer / Soldier / Cavalry (Barracks) |
 | W A S D / arrows / screen edge | Pan camera |
@@ -58,6 +60,8 @@ Select a Builder and press **B** to place a Barracks (150 gold), **F** to place 
 - Live minimap with click-and-drag camera control
 - Independent AI commanders with their own build orders, defense towers, production cycles and attack waves
 - Constructible ranged defense Towers with automatic enemy targeting and projectiles
+- Barracks rally points so newly trained units march to a chosen gathering spot
+- Double-click unit-type selection for fast army control
 - Balanced free-for-all rules: every active realm starts with 300 gold, a Castle and two Builders
 - Mouse and keyboard controls; 1600 x 900 responsive layout
 

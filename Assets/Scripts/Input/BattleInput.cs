@@ -18,6 +18,11 @@ namespace Riverhold
         public Vector2 BoxStart { get { return dragStart; } }
         public Vector2 BoxEnd { get { return dragCurrent; } }
 
+        // Double-click selection
+        float lastUnitClickTime = -10f;
+        int lastUnitClickId = -1;
+        const float DoubleClickWindow = 0.32f;
+
         // Building placement
         bool placing;
         BuildingType placingType;
@@ -37,6 +42,8 @@ namespace Riverhold
             gm = gameManager;
             dragging = false;
             placing = false;
+            lastUnitClickId = -1;
+            lastUnitClickTime = -10f;
         }
 
         public static bool PointerOverUI()
@@ -110,13 +117,39 @@ namespace Riverhold
                         {
                             if (hu.team == Cfg.PlayerTeam)
                             {
-                                if (shift) gm.selection.ToggleUnit(hu);
-                                else gm.selection.SelectUnits(new[] { hu }, false);
+                                bool isDoubleClick = lastUnitClickId == hu.debugId &&
+                                    Time.unscaledTime - lastUnitClickTime <= DoubleClickWindow;
+                                if (isDoubleClick)
+                                {
+                                    // Double-click a unit to select every living unit of the same type you own.
+                                    var allOfType = new List<Unit>();
+                                    for (int i = 0; i < gm.units.Count; i++)
+                                    {
+                                        var u = gm.units[i];
+                                        if (u != null && u.alive && u.team == Cfg.PlayerTeam && u.type == hu.type)
+                                            allOfType.Add(u);
+                                    }
+                                    gm.selection.SelectUnits(allOfType, shift);
+                                    lastUnitClickId = -1;
+                                    lastUnitClickTime = -10f;
+                                }
+                                else
+                                {
+                                    if (shift) gm.selection.ToggleUnit(hu);
+                                    else gm.selection.SelectUnits(new[] { hu }, false);
+                                    lastUnitClickId = hu.debugId;
+                                    lastUnitClickTime = Time.unscaledTime;
+                                }
                             }
-                            else if (!shift) gm.selection.Clear();
+                            else
+                            {
+                                lastUnitClickId = -1;
+                                if (!shift) gm.selection.Clear();
+                            }
                         }
                         else if (hb != null)
                         {
+                            lastUnitClickId = -1;
                             if (hb.team == Cfg.PlayerTeam)
                             {
                                 if (shift) gm.selection.ToggleBuilding(hb);
@@ -129,6 +162,7 @@ namespace Riverhold
                     }
                     else
                     {
+                        lastUnitClickId = -1;
                         dragging = true;
                         dragMoved = false;
                         dragStart = Input.mousePosition;
@@ -162,6 +196,22 @@ namespace Riverhold
                     CancelPlacement();
                     return;
                 }
+
+                // With a Barracks selected, right-clicking the ground sets its rally point.
+                var selectedBuilding = gm.selection.Building;
+                if (selectedBuilding != null && selectedBuilding.alive && selectedBuilding.team == Cfg.PlayerTeam &&
+                    selectedBuilding.type == BuildingType.Barracks)
+                {
+                    Vector3 rally;
+                    if (gm.cam.TryGetGroundPoint(Input.mousePosition, out rally))
+                    {
+                        selectedBuilding.SetRallyPoint(rally);
+                        gm.AddFeed("Rally point set.", Cfg.UiText);
+                        Sfx.Play(Sfx.Place, 0.5f);
+                        return;
+                    }
+                }
+
                 if (gm.selection.Units.Count == 0) return;
 
                 Unit hu;

@@ -128,7 +128,7 @@ namespace Riverhold
             Buildings[(int)BuildingType.Barracks] = new BuildingStats
             {
                 Type = BuildingType.Barracks, Name = "Barracks",
-                Description = "Trains Archers, Soldiers and Cavalry. Right-click an unfinished site with Builders to help.",
+                Description = "Trains Archers, Soldiers and Cavalry. Right-click ground with the Barracks selected to set a rally point.",
                 Cost = 150, MaxHp = 950f, Footprint = 1.9f, BuildTime = 8f, BarHeight = 3.9f
             };
             Buildings[(int)BuildingType.Farm] = new BuildingStats

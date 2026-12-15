@@ -450,7 +450,7 @@ namespace Riverhold
                 "Select a Builder, press B for a Barracks (150g), F for a Farm (100g) or T for a Tower (125g), then click open ground. Builders walk over and construct. Right-click an unfinished site with Builders to help - more Builders finish faster.");
 
             AddHelpSection(p, colR, 126f, colW, "ARMY", Cfg.UiGold,
-                "Select a Barracks and press 1, 2 or 3 to queue an Archer (85g), Soldier (95g) or Cavalry (135g). A Castle can train replacement Builders (60g).");
+                "Select a Barracks and press 1, 2 or 3 to queue an Archer (85g), Soldier (95g) or Cavalry (135g). Right-click open ground with the Barracks selected to set a rally point. A Castle can train replacement Builders (60g).");
             AddHelpSection(p, colR, 250f, colW, "COUNTERS", Cfg.UiGold,
                 "Soldiers beat Cavalry. Cavalry beats Archers. Archers beat Soldiers. Mix your army and scout before committing.");
             AddHelpSection(p, colR, 346f, colW, "CONTROLS", Cfg.UiGold,

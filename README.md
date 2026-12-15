@@ -37,7 +37,8 @@
 - **Starting forces.** Every active team begins with one **Castle** and **two Builders** plus 300 gold.
 - **Construction.** Builders can place and construct **Barracks** (150 gold), **Farms** (100 gold) and **Towers** (125 gold). Builders walk to the site and build automatically; extra Builders speed construction. Unfinished sites can be assisted by right-clicking them with Builders selected.
 - **Ranged defense towers.** A completed Tower automatically fires 22-damage bolts at the nearest enemy within **10.5 range**, with a 1.4-second cooldown. Towers are static, have 900 HP and are built by Builders with **T**.
-- **Army production.** A completed **Barracks** trains **Archers**, **Soldiers** and **Cavalry** with a visible queue, costs and build timers. A Castle can train replacement Builders.
+- **Army production.** A completed **Barracks** trains **Archers**, **Soldiers** and **Cavalry** with a visible queue, costs and build timers. **Right-click ground with a Barracks selected to set a rally point**; newly trained units walk there automatically. A Castle can train replacement Builders.
+- **Quality-of-life selection.** **Double-click a unit** to select every living unit of the same type you own. Shift-click and drag-box selection still work as before.
 - **Passive farm income.** Every completed Farm generates **+25 gold every 3 seconds**. The HUD shows current income per tick and a countdown to the next payout.
 - **Rock-paper-scissors combat.** Soldiers deal bonus damage to Cavalry, Cavalry to Archers, and Archers to Soldiers. Units auto-acquire nearby enemies, chase within a leash and return to their guard point.
 - **Team-aware unit collision.** Enemy units physically block movement (with swept collision so fast units cannot tunnel through them), while same-team units can pass through each other.
@@ -49,9 +50,11 @@
 | Input | Action |
 | --- | --- |
 | Left-click | Select a unit or building |
+| Double-click unit | Select all living units of that type you own |
 | Left-drag | Box-select your units |
 | Shift + left-click / drag | Add to or toggle selection |
 | Right-click ground | Move selected units (formation) |
+| Right-click ground (Barracks selected) | Set the Barracks rally point |
 | Right-click enemy | Attack that unit or building |
 | Right-click unfinished site (Builders selected) | Assist construction |
 | B / F / T | Build Barracks / Farm / Tower (Builder selected) |
@@ -253,6 +256,8 @@ Verified in headless Chromium against the built WebGL player (49/49 checks, zero
 - Farm passive income: exactly +25 gold per completed Farm every 3 simulated seconds.
 - Training an Archer from the Barracks (cost, queue, spawn).
 - Defense Tower placement via hotkey **T**, construction completion, selection UI, and automatic projectile fire damaging and killing an enemy inside its 10.5 range.
+- Barracks rally point set with a real right-click; a newly trained unit is verified to walk to the rally point.
+- Double-click a Builder selects all owned Builders in one action.
 - Pause, resume, field manual and return to main menu.
 - Three independent AIs developing simultaneously: each built its own Barracks and four Farms, trained its own army, and launched its first wave at a different rival (`3`, `1`, `0`).
 - Castle destruction wipes out every unit and building of that team and removes its AI controller; all rival castles eliminated -> victory; player Castle destroyed -> defeat; Play Again recreates a fresh 3-opponent match.
