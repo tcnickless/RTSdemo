@@ -167,12 +167,12 @@ namespace Riverhold.EditorTools
             if (!string.IsNullOrEmpty(stdout))
             {
                 foreach (string line in stdout.Replace("\r", "").Split('\n'))
-                    if (line.Trim().Length > 0) Debug.Log("[itch] " + line);
+                    if (line.Trim().Length > 0) Debug.Log(line);
             }
             if (!string.IsNullOrEmpty(stderr))
             {
                 foreach (string line in stderr.Replace("\r", "").Split('\n'))
-                    if (line.Trim().Length > 0) Debug.LogWarning("[itch] " + line);
+                    if (line.Trim().Length > 0) Debug.LogWarning(line);
             }
 
             if (exitCode == 0)

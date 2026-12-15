@@ -183,11 +183,11 @@ Live page: **https://neomordred.itch.io/riverhold** (project `neomordred/riverho
 
 ### One-time channel setup
 
-Butler has already pushed the first build to the `html5` channel. Like any Butler-created HTML channel, it has to be marked as browser-playable once on itch.io:
+Butler has already pushed the first build to the `html5` channel (upload `#21449996`, build `#2719948`). Like any Butler-created HTML channel, it has to be marked as browser-playable once on itch.io:
 
-1. Open the game's **Edit game** page on itch.io.
-2. Find the **html5** upload created by Butler (not the earlier manual zip upload, if one exists).
-3. Tick **"This file will be played in the browser"** for that upload and make sure it is the upload used by the page embed; remove or hide the older manually uploaded file so there is only one HTML upload.
+1. Open the game's **Edit game** page: **https://itch.io/game/edit/5618568** (log in as NeoMordred).
+2. Find the **html5** upload created by Butler. The page currently still embeds the earlier manual zip upload, so there are two HTML uploads until this is switched.
+3. Tick **"This file will be played in the browser"** for the Butler **html5** upload, select it as the upload used by the page embed, and delete or hide the older manually uploaded zip so there is only one HTML upload.
 4. Set the embed viewport to **1600 x 900** (or enable fullscreen); the UI scales responsively from 16:9.
 5. Save the page.
 

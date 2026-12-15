@@ -1,8 +1,11 @@
 # Riverhold - itch.io page copy
 
 Live page: **https://neomordred.itch.io/riverhold**
+Edit page (log in as NeoMordred): **https://itch.io/game/edit/5618568**
 
 Butler target: `neomordred/riverhold:html5` — builds are pushed automatically by `tools/publish-itch.ps1` after each Unity WebGL build (and by `.github/workflows/deploy-itch.yml` for repo zip updates/releases).
+
+One-time dashboard step: on the Edit page, tick **"This file will be played in the browser"** for the Butler-created **html5** upload, select it for the page embed, and remove or hide any older manual zip upload.
 
 Use this copy on the itch.io project page. The packaged HTML5 file is `dist/Riverhold-WebGL-itch.zip`.
 
