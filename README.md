@@ -195,7 +195,8 @@ Butler has already pushed the first build to the `html5` channel (upload `#21449
 2. Find the **html5** upload created by Butler. The page currently still embeds the earlier manual zip upload, so there are two HTML uploads until this is switched.
 3. Tick **"This file will be played in the browser"** for the Butler **html5** upload, select it as the upload used by the page embed, and delete or hide the older manually uploaded zip so there is only one HTML upload.
 4. Set the embed viewport to **1280 x 720** (16:9) and enable the fullscreen button. The UI's native reference is 1600 x 900 and scales cleanly; 1280 x 720 is the best default for the in-page itch.io frame, while fullscreen uses the player's monitor.
-5. Save the page.
+5. In the **Cover image** section, upload [`docs/itch/itch-cover-1260x1000.png`](docs/itch/itch-cover-1260x1000.png). It follows itch.io's 315:250 cover ratio; `docs/itch/itch-cover-630x500.png` and `docs/itch/itch-cover-315x250.png` are the same artwork at the recommended and minimum sizes.
+6. Save the page.
 
 After that, every automatic deploy updates the `html5` channel in place — no manual zip uploads are needed. (Butler cannot change the browser-playable flag or page embed settings through its API, which is why this switch is a one-time dashboard step.)
 

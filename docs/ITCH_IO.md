@@ -7,6 +7,10 @@ Butler target: `neomordred/riverhold:html5` — builds are pushed automatically 
 
 One-time dashboard step: on the Edit page, tick **"This file will be played in the browser"** for the Butler-created **html5** upload, select it for the page embed, and remove or hide any older manual zip upload.
 
+## Cover / profile thumbnail
+
+Upload **`docs/itch/itch-cover-1260x1000.png`** as the project's **Cover image** on the Edit game page. itch.io displays the cover on the game page, in search/browse listings and on your profile. It uses the recommended **315:250** aspect ratio (1260x1000); the same design is also provided at 630x500 and 315x250 for previewing. The cover is built from a staged in-game hero shot plus custom title typography via `tools/make-cover.ps1` (source art: `docs/itch/hero-art.png`).
+
 Use this copy on the itch.io project page. The packaged HTML5 file is `dist/Riverhold-WebGL-itch.zip`.
 
 ## Short description (tagline)
