@@ -277,6 +277,17 @@ namespace Riverhold
                         if (t != null && t.castle != null && t.castle.alive) t.castle.TakeDamage(999999f, team == 0 ? 1 : 0);
                         break;
                     }
+                    case "hurtunit":
+                    {
+                        int id = ParseInt(p, 1, -1);
+                        float dmg = ParseFloat(p, 2, 10f);
+                        for (int i = 0; i < gm.units.Count; i++)
+                        {
+                            var u = gm.units[i];
+                            if (u != null && u.alive && u.debugId == id) { u.TakeDamage(dmg, -1); break; }
+                        }
+                        break;
+                    }
                     case "selectbuilders":
                     {
                         if (gm.selection == null) break;

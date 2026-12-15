@@ -11,6 +11,7 @@ namespace Riverhold
         public static Sprite RoundedSprite;
         public static Sprite CircleSprite;
         public static Sprite GradientHSprite;
+        public static Sprite WhiteSprite;
         static bool ready;
 
         public static void Init()
@@ -22,6 +23,23 @@ namespace Riverhold
             RoundedSprite = BuildRoundedSprite(32, 10f);
             CircleSprite = BuildCircleSprite(64);
             GradientHSprite = BuildGradientSprite(128, 8);
+            WhiteSprite = BuildWhiteSprite(8);
+        }
+
+        static Sprite BuildWhiteSprite(int size)
+        {
+            // Image.Type.Filled only honours fillAmount when the Image has a sprite; plain untextured
+            // images fall back to a full quad. Every non-rounded image uses this tiny white sprite.
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.filterMode = FilterMode.Bilinear;
+            var px = new Color[size * size];
+            for (int i = 0; i < px.Length; i++) px[i] = Color.white;
+            tex.SetPixels(px);
+            tex.Apply(false, false);
+            var sp = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            sp.name = "White";
+            return sp;
         }
 
         static Sprite BuildRoundedSprite(int size, float radius)
@@ -116,6 +134,11 @@ namespace Riverhold
             {
                 img.sprite = RoundedSprite;
                 img.type = Image.Type.Sliced;
+            }
+            else
+            {
+                img.sprite = WhiteSprite;
+                img.type = Image.Type.Simple;
             }
             return img;
         }
