@@ -1,6 +1,10 @@
 # Riverhold - itch.io page copy
 
-Use this copy on the itch.io project page. Upload `dist/Riverhold-WebGL-itch.zip` as the HTML5 file.
+Live page: **https://neomordred.itch.io/riverhold**
+
+Butler target: `neomordred/riverhold:html5` — builds are pushed automatically by `tools/publish-itch.ps1` after each Unity WebGL build (and by `.github/workflows/deploy-itch.yml` for repo zip updates/releases).
+
+Use this copy on the itch.io project page. The packaged HTML5 file is `dist/Riverhold-WebGL-itch.zip`.
 
 ## Short description (tagline)
 

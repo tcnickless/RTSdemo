@@ -1,0 +1,54 @@
+name: Deploy to itch.io
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+  push:
+    paths:
+      - 'dist/Riverhold-WebGL-itch.zip'
+      - '.github/workflows/deploy-itch.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: itch-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Push WebGL zip to itch.io
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify package
+        run: |
+          test -f dist/Riverhold-WebGL-itch.zip
+          unzip -l dist/Riverhold-WebGL-itch.zip | sed -n '1,12p'
+
+      - name: Install butler
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.ovh/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+          ./butler/butler --version
+
+      - name: Push zip to itch.io
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: neomordred/riverhold:html5
+        run: |
+          if [ -z "$BUTLER_API_KEY" ]; then
+            echo "BUTLER_API_KEY repository secret is not configured." >&2
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME}-${GITHUB_RUN_NUMBER}"
+          rm -rf itch-build && mkdir -p itch-build
+          unzip -q dist/Riverhold-WebGL-itch.zip -d itch-build
+          test -f itch-build/index.html
+          # Push the extracted contents: Butler's diffing and --if-changed are exact for directories.
+          ./butler/butler push itch-build "$ITCH_TARGET" --userversion "$VERSION" --if-changed
+          ./butler/butler status "$ITCH_TARGET"

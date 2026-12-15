@@ -6,7 +6,8 @@
 
 ## Play
 
-- **WebGL (itch.io):** download [`dist/Riverhold-WebGL-itch.zip`](dist/Riverhold-WebGL-itch.zip) (13.3 MB), then upload the zip as an HTML5 project on itch.io (see [Publishing to itch.io](#publishing-to-itchio)).
+- **Play on itch.io:** https://neomordred.itch.io/riverhold
+- **WebGL package:** [`dist/Riverhold-WebGL-itch.zip`](dist/Riverhold-WebGL-itch.zip) (13.3 MB) — the same HTML5 zip that is deployed to the itch.io channel `html5`.
 - **Run locally:** unzip the package (or use `Builds/WebGL/` after building) and serve it over HTTP (see [Run locally](#run-locally)).
 
 ## Screenshots
@@ -113,9 +114,9 @@ Requirements: Unity **6000.2.8f1** (Unity 6.2) with the **WebGL Build Support** 
 1. Open the project folder `RTSdemo` in Unity Hub.
 2. Open `Assets/Scenes/Main.unity` (an intentionally empty scene: `GameBootstrap` starts automatically via `RuntimeInitializeOnLoadMethod`).
 3. Press **Play**.
-4. Menu **Riverhold > Build WebGL (itch.io)** produces `Builds/WebGL/`.
+4. Use **Riverhold > Build WebGL + Deploy to itch.io** to build `Builds/WebGL/`, repackage `dist/Riverhold-WebGL-itch.zip` and push it to itch.io automatically. **Riverhold > Build WebGL (no deploy)** builds without uploading.
 
-Command line build:
+Command line build (builds, packages and deploys to itch.io):
 
 ```powershell
 & "C:\Program Files\Unity\Hub\Editor\6000.2.8f1\Editor\Unity.exe" `
@@ -125,6 +126,46 @@ Command line build:
   -executeMethod Riverhold.EditorTools.ProjectBuilder.BuildWebGL `
   -logFile build.log
 ```
+
+Use `-executeMethod Riverhold.EditorTools.ProjectBuilder.BuildWebGLNoDeploy` for a local-only batch build.
+
+### Automatic itch.io deploy after each build
+
+The Unity build pipeline is wired to deploy on every successful build:
+
+1. `ProjectBuilder.BuildWebGL` builds the WebGL player into `Builds/WebGL/`.
+2. It invokes `tools/publish-itch.ps1`.
+3. That script runs `tools/package-itch.ps1` to recreate `dist/Riverhold-WebGL-itch.zip`, then runs Butler on the build folder whose contents are inside the zip:
+
+```powershell
+butler push Builds\WebGL neomordred/riverhold:html5 --userversion <version> --if-changed
+```
+
+Butler hashes the build files and only uploads changed chunks after the first push, so follow-up deploys are quick; if nothing changed, `--if-changed` exits without creating a new build. (The script pushes the directory rather than the zip archive because directory sources diff exactly, while repushing a freshly zipped archive would create a tiny metadata-only patch each time. The zip and directory contain the same files.) If Butler or its credentials are unavailable on a machine, the deploy step is skipped with a warning (exit code 3) and the build still succeeds; a real packaging or network failure is logged as an error (and fails batch-mode builds).
+
+- **Local credentials:** `BUTLER_API_KEY` in the environment, or Butler's existing `%USERPROFILE%\.config\itch\butler_creds` file (used on this machine). No key is stored in the repo.
+- **Version string:** `<bundleVersion>+<short git sha>[-dirty]` by default, or pass `-Version` to `publish-itch.ps1`.
+- **Manual deploy without rebuilding Unity:**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\publish-itch.ps1
+powershell -ExecutionPolicy Bypass -File tools\publish-itch.ps1 -DryRun
+```
+
+- **What Butler pushes:** the files from `Builds/WebGL/` (identical to the contents of `dist/Riverhold-WebGL-itch.zip`) into the `html5` channel. `--if-changed` makes no-op pushes harmless.
+- **Target:** `neomordred/riverhold:html5` (override with `-Target`).
+
+### GitHub Actions deploy
+
+`.github/workflows/deploy-itch.yml` runs when:
+
+- `dist/Riverhold-WebGL-itch.zip` is changed on `main`,
+- a GitHub release is published, or
+- the workflow is started manually (`workflow_dispatch`).
+
+It installs Butler on the runner, extracts the committed `dist/Riverhold-WebGL-itch.zip`, and pushes the extracted files to `neomordred/riverhold:html5` using the `BUTLER_API_KEY` repository secret (`--if-changed`). The secret is configured on the repository.
+
+The workflow deploys the packaged zip already in the repo; it does not compile Unity in the cloud. To rebuild Unity on every code push, add a Unity build job (for example with GameCI) and the required Unity license secrets before the deploy step.
 
 The project uses `Assets/WebGLTemplates/Riverhold/index.html`: a full-window canvas with a styled loading screen and no footer clutter. The build has compression disabled so it works on any static host, including itch.io, without server configuration. Engine code stripping is disabled in `ProjectBuilder.SetupProject` because all scene objects and components are created at runtime; this avoids stripped native classes (such as the primitive colliders used only while extracting built-in meshes) from logging errors in the browser console.
 
@@ -138,11 +179,28 @@ The script zips the *contents* of `Builds/WebGL/` with forward-slash entry names
 
 ## Publishing to itch.io
 
-1. Create a new project on itch.io with **Kind of project: HTML**.
+Live page: **https://neomordred.itch.io/riverhold** (project `neomordred/riverhold`, Butler channel `html5`).
+
+### One-time channel setup
+
+Butler has already pushed the first build to the `html5` channel. Like any Butler-created HTML channel, it has to be marked as browser-playable once on itch.io:
+
+1. Open the game's **Edit game** page on itch.io.
+2. Find the **html5** upload created by Butler (not the earlier manual zip upload, if one exists).
+3. Tick **"This file will be played in the browser"** for that upload and make sure it is the upload used by the page embed; remove or hide the older manually uploaded file so there is only one HTML upload.
+4. Set the embed viewport to **1600 x 900** (or enable fullscreen); the UI scales responsively from 16:9.
+5. Save the page.
+
+After that, every automatic deploy updates the `html5` channel in place — no manual zip uploads are needed. (Butler cannot change the browser-playable flag or page embed settings through its API, which is why this switch is a one-time dashboard step.)
+
+### Manual upload fallback
+
+If you ever need to upload by hand instead of using Butler:
+
+1. Go to the game's **Edit game** page.
 2. Upload [`dist/Riverhold-WebGL-itch.zip`](dist/Riverhold-WebGL-itch.zip) (the zip contains `index.html` and the `Build/` folder at its root).
 3. Tick **"This file will be played in the browser"**.
-4. Set viewport to **1600 x 900** (or enable fullscreen); the UI scales responsively from 16:9.
-5. Save and publish.
+4. Save and publish.
 
 Ready-to-paste page copy, tagline, controls and tags are in [`docs/ITCH_IO.md`](docs/ITCH_IO.md).
 
@@ -150,7 +208,7 @@ Ready-to-paste page copy, tagline, controls and tags are in [`docs/ITCH_IO.md`](
 
 ```
 Assets/
-  Editor/ProjectBuilder.cs        Project setup + WebGL batch build
+  Editor/ProjectBuilder.cs        Project setup, WebGL build and automatic itch.io deploy hook
   Plugins/WebGL/RiverholdDebug.jslib  Browser telemetry bridge for automated tests
   Resources/MatOpaque.mat         Runtime material templates (guarantees shader inclusion)
   Resources/MatTransparent.mat    Placement ghost template
@@ -163,7 +221,12 @@ Assets/
     Input/     CameraController, BattleInput
     UI/        UiKit, UIManager (menu / lobby / HUD / overlays), minimap, world-space health bars
 dist/
-  Riverhold-WebGL-itch.zip        Ready-to-upload itch.io HTML5 package
+  Riverhold-WebGL-itch.zip        Packaged HTML5 build deployed to itch.io
+tools/
+  package-itch.ps1                Rebuilds dist zip from Builds/WebGL
+  publish-itch.ps1                Packages + pushes to itch.io via Butler
+.github/workflows/
+  deploy-itch.yml                 Pushes the repo zip to itch.io on zip change/release/manual run
 ```
 
 ### Architecture notes
