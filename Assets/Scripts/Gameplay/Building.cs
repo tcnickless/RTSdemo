@@ -1,0 +1,235 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Riverhold
+{
+    /// <summary>A castle, barracks or farm. Also owns construction progress and unit training queues.</summary>
+    public class Building : MonoBehaviour
+    {
+        public BuildingType type;
+        public int team;
+        public BuildingStats stats;
+        public float hp;
+        public float maxHp;
+        public bool alive = true;
+        public bool complete;
+        public float progress;
+        public float half;
+        public int debugId;
+        public bool selected;
+
+        public readonly List<UnitType> queue = new List<UnitType>();
+        public float prodRemaining;
+
+        GameManager gm;
+        Transform model;
+        GameObject scaffold;
+        Transform coinPivot;
+        float coinBaseY;
+        GameObject selBox;
+        Color teamColor;
+
+        public Vector3 Centre { get { return new Vector3(transform.position.x, 0f, transform.position.z); } }
+        public float BarHeight { get { return stats.BarHeight; } }
+
+        public float TrainingProgress
+        {
+            get
+            {
+                if (queue.Count == 0) return 0f;
+                float total = Cfg.Unit(queue[0]).TrainTime;
+                return total <= 0f ? 0f : Mathf.Clamp01(1f - prodRemaining / total);
+            }
+        }
+
+        public void Init(BuildingType buildingType, int teamId, Vector3 pos, bool asSite)
+        {
+            gm = GameManager.I;
+            type = buildingType;
+            team = teamId;
+            stats = Cfg.Building(type);
+            half = stats.Footprint;
+            maxHp = stats.MaxHp;
+            teamColor = Cfg.TeamColor(team);
+            transform.position = pos;
+            gameObject.name = stats.Name + "_T" + team;
+
+            complete = !asSite;
+            progress = asSite ? 0f : 1f;
+            hp = asSite ? maxHp * 0.15f : maxHp;
+
+            // Entity collider for mouse picking lives on the root; visual primitives have no colliders.
+            var box = gameObject.AddComponent<BoxCollider>();
+            float h = Mathf.Max(2.0f, stats.BarHeight * 0.78f);
+            box.center = new Vector3(0f, h * 0.5f, 0f);
+            box.size = new Vector3(half * 2f + 0.45f, h, half * 2f + 0.45f);
+
+            var refs = BuildingVisuals.Build(type, transform, teamColor, null, true);
+            model = refs.model;
+            scaffold = refs.scaffold;
+            coinPivot = refs.coinPivot;
+            coinBaseY = refs.coinBaseY;
+            if (coinPivot != null) coinPivot.gameObject.SetActive(complete);
+            if (complete)
+            {
+                if (scaffold != null) scaffold.SetActive(false);
+                model.localScale = Vector3.one;
+            }
+            else
+            {
+                if (scaffold != null) scaffold.SetActive(true);
+                model.localScale = Vector3.one * 0.45f;
+            }
+
+            selBox = Prims.CreateSelectionBox(transform, half);
+
+            // Register dynamic obstruction for pathfinding and unit steering.
+            Pathfinder.AddBlockedRect(transform.position, half + 0.58f, half + 0.58f, 1);
+        }
+
+        public void SetSelected(bool value)
+        {
+            selected = value;
+            if (selBox != null) selBox.SetActive(value);
+        }
+
+        public bool Enqueue(UnitType unitType)
+        {
+            if (!alive || !complete) return false;
+            var s = Cfg.Unit(unitType);
+            var teamRef = gm.teams[team];
+            if (teamRef == null) return false;
+            if (queue.Count >= Cfg.QueueCap) return false;
+            if (gm.CountUnits(team) + queue.Count >= Cfg.UnitCap) return false;
+            if (teamRef.gold < s.Cost) return false;
+            teamRef.gold -= s.Cost;
+            if (queue.Count == 0) prodRemaining = s.TrainTime;
+            queue.Add(unitType);
+            return true;
+        }
+
+        void Update()
+        {
+            if (!alive || gm == null) return;
+            if (gm.phase != Phase.Battle || gm.paused) return;
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            if (!complete) UpdateConstruction(dt);
+            else UpdateProduction(dt);
+            UpdateVisuals(dt);
+        }
+
+        void UpdateConstruction(float dt)
+        {
+            float power = 0f;
+            for (int i = 0; i < gm.units.Count; i++)
+            {
+                var u = gm.units[i];
+                if (u == null || !u.alive) continue;
+                if (u.team == team && u.buildTarget == this && u.InBuildRange(this))
+                    power += u.stats.BuildPower;
+            }
+            if (power <= 0f) return;
+
+            float before = progress;
+            progress = Mathf.Min(1f, progress + dt * power / stats.BuildTime);
+            float baseline = Mathf.Lerp(maxHp * 0.15f, maxHp, progress);
+            hp = Mathf.Min(maxHp, Mathf.Max(hp + (baseline - Mathf.Lerp(maxHp * 0.15f, maxHp, before)), baseline));
+            if (progress >= 1f) CompleteNow();
+        }
+
+        void CompleteNow()
+        {
+            complete = true;
+            progress = 1f;
+            hp = maxHp;
+            if (scaffold != null) scaffold.SetActive(false);
+            if (coinPivot != null) coinPivot.gameObject.SetActive(true);
+            if (model != null) model.localScale = Vector3.one;
+            Fx.Poof(transform.position + Vector3.up * 1.2f, Cfg.UiGold, 10);
+            if (team == Cfg.PlayerTeam)
+            {
+                Sfx.Play(Sfx.Complete, 0.8f);
+                gm.AddFeed(stats.Name + " completed.", Cfg.UiGold);
+                if (type == BuildingType.Farm)
+                    gm.AddFeed("Farm online: +25 gold every 3 seconds.", Cfg.UiText);
+            }
+            // Neighbouring builders are released automatically on their next update.
+        }
+
+        void UpdateProduction(float dt)
+        {
+            if (queue.Count == 0)
+            {
+                prodRemaining = 0f;
+                return;
+            }
+            prodRemaining -= dt;
+            if (prodRemaining > 0f) return;
+
+            UnitType produced = queue[0];
+            queue.RemoveAt(0);
+            if (gm.CountUnits(team) < Cfg.UnitCap)
+            {
+                Vector3 sp = gm.FindSpawnPoint(this, produced);
+                var u = gm.CreateUnit(produced, team, sp);
+                if (u != null)
+                {
+                    if (team == Cfg.PlayerTeam)
+                    {
+                        Sfx.Play(Sfx.Trained, 0.75f);
+                        gm.AddFeed(Cfg.Unit(produced).Name + " trained.", Cfg.UiText);
+                    }
+                }
+            }
+            prodRemaining = queue.Count > 0 ? Cfg.Unit(queue[0]).TrainTime : 0f;
+        }
+
+        void UpdateVisuals(float dt)
+        {
+            if (!complete)
+            {
+                float s = Mathf.Lerp(0.45f, 1f, Mathf.SmoothStep(0f, 1f, progress));
+                if (model != null) model.localScale = new Vector3(s, s, s);
+            }
+            else if (type == BuildingType.Farm && coinPivot != null)
+            {
+                coinPivot.Rotate(0f, 110f * dt, 0f, Space.Self);
+                Vector3 lp = coinPivot.localPosition;
+                lp.y = coinBaseY + Mathf.Sin(Time.time * 2.2f + transform.position.x * 0.3f + transform.position.z * 0.2f) * 0.12f;
+                coinPivot.localPosition = lp;
+            }
+        }
+
+        public void TakeDamage(float damage, int attackerTeam)
+        {
+            if (!alive) return;
+            hp -= damage;
+            if (gm != null && attackerTeam != team) gm.AlertBuildingAttacked(this, attackerTeam);
+            if (hp <= 0f)
+            {
+                hp = 0f;
+                Die(attackerTeam);
+            }
+        }
+
+        void Die(int attackerTeam)
+        {
+            if (!alive) return;
+            alive = false;
+            gm.OnBuildingDied(this, attackerTeam);
+            Destroy(gameObject);
+        }
+
+        /// <summary>Removes the building without victory/defeat checks (used during cleanup and elimination).</summary>
+        public void ForceRemove()
+        {
+            if (!alive) return;
+            alive = false;
+            Pathfinder.AddBlockedRect(transform.position, half + 0.58f, half + 0.58f, -1);
+            if (gm != null && gm.phase == Phase.Battle && gm.fxRoot != null)
+                Fx.Poof(transform.position + Vector3.up * 0.9f, teamColor, 6);
+            Destroy(gameObject);
+        }
+    }
+}

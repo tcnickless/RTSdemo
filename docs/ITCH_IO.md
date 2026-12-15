@@ -1,0 +1,71 @@
+# Riverhold - itch.io page copy
+
+Use this copy on the itch.io project page. Upload `dist/Riverhold-WebGL-itch.zip` as the HTML5 file.
+
+## Short description (tagline)
+
+Crossed rivers. Four realms. One survivor. A compact real-time strategy skirmish with independent AI commanders.
+
+## Page description
+
+**RIVERHOLD** is a compact real-time strategy skirmish played on one hand-crafted, perfectly symmetric battlefield.
+
+Two rivers cut the land into four equal quadrants. Four wooden bridges are the only crossings. You command the Azure Vanguard from the south-west; one, two or three rival commanders hold the remaining corners. Every rival runs its own economy, builds its own base, trains its own army and picks its own targets.
+
+### How it plays
+
+- **Start with a Castle and two Builders.** Your Castle is your lifeline: if it is destroyed, your entire team is wiped out.
+- **Build an economy.** Builders construct Barracks and Farms. Every completed Farm pays **+25 gold every 3 seconds**.
+- **Raise an army.** A Barracks trains **Archers**, **Soldiers** and **Cavalry**. Each counters another type: Soldiers beat Cavalry, Cavalry beat Archers, Archers beat Soldiers.
+- **Cross the bridges.** March your army over the rivers, break the enemy Castle and move on to the next realm.
+- **Last realm standing wins.** Rival AIs fight each other too, so the battlefield never stays still.
+
+### Play a skirmish
+
+1. Press **Start Skirmish**.
+2. Choose **1, 2 or 3 AI opponents** in the lobby.
+3. Deploy to battle.
+
+### Controls
+
+| Input | Action |
+| --- | --- |
+| Left-click | Select a unit or building |
+| Left-drag | Box-select units |
+| Right-click | Move, attack or assist construction |
+| B / F | Build Barracks / Farm (Builder selected) |
+| 1 / 2 / 3 | Train Archer / Soldier / Cavalry (Barracks) |
+| W A S D / arrows / screen edge | Pan camera |
+| Mouse wheel / middle-drag | Zoom / pan |
+| Space | Jump to your Castle |
+| Esc | Cancel placement, close help or pause |
+| F1 | Field manual |
+
+Select a Builder and press **B** to place a Barracks (150 gold) or **F** to place a Farm (100 gold), then click open ground. Select a Barracks and press **1**, **2** or **3** to queue troops.
+
+### Features
+
+- Full main menu, pre-match lobby, pause menu, field manual, dispatches feed and post-match stats
+- Runtime-drawn 3D battlefield with animated rivers, wooden bridges and four distinct realms
+- Live minimap with click-and-drag camera control
+- Independent AI commanders with their own build orders, production cycles and attack waves
+- Balanced free-for-all rules: every active realm starts with 300 gold, a Castle and two Builders
+- Mouse and keyboard controls; 1600 x 900 responsive layout
+
+### Technical
+
+- Built with Unity 6 (WebGL)
+- Mouse and keyboard recommended; desktop browser required
+- No downloads, accounts or external assets: everything is generated in the build
+
+## Tags
+
+`real-time strategy`, `rts`, `strategy`, `skirmish`, `base building`, `single player`, `ai`, `fantasy`, `unity`, `webgl`
+
+## Genre and platform settings
+
+- **Kind of project:** HTML
+- **Upload:** `Riverhold-WebGL-itch.zip`
+- **Embed:** yes, viewport around 1600 x 900 (or fullscreen)
+- **Fullscreen button:** supported by itch.io player
+- **Price:** free (or pay what you want)
