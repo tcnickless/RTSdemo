@@ -188,7 +188,7 @@ Butler has already pushed the first build to the `html5` channel (upload `#21449
 1. Open the game's **Edit game** page: **https://itch.io/game/edit/5618568** (log in as NeoMordred).
 2. Find the **html5** upload created by Butler. The page currently still embeds the earlier manual zip upload, so there are two HTML uploads until this is switched.
 3. Tick **"This file will be played in the browser"** for the Butler **html5** upload, select it as the upload used by the page embed, and delete or hide the older manually uploaded zip so there is only one HTML upload.
-4. Set the embed viewport to **1600 x 900** (or enable fullscreen); the UI scales responsively from 16:9.
+4. Set the embed viewport to **1280 x 720** (16:9) and enable the fullscreen button. The UI's native reference is 1600 x 900 and scales cleanly; 1280 x 720 is the best default for the in-page itch.io frame, while fullscreen uses the player's monitor.
 5. Save the page.
 
 After that, every automatic deploy updates the `html5` channel in place — no manual zip uploads are needed. (Butler cannot change the browser-playable flag or page embed settings through its API, which is why this switch is a one-time dashboard step.)
@@ -200,7 +200,8 @@ If you ever need to upload by hand instead of using Butler:
 1. Go to the game's **Edit game** page.
 2. Upload [`dist/Riverhold-WebGL-itch.zip`](dist/Riverhold-WebGL-itch.zip) (the zip contains `index.html` and the `Build/` folder at its root).
 3. Tick **"This file will be played in the browser"**.
-4. Save and publish.
+4. Set the viewport to **1280 x 720** and enable fullscreen.
+5. Save and publish.
 
 Ready-to-paste page copy, tagline, controls and tags are in [`docs/ITCH_IO.md`](docs/ITCH_IO.md).
 

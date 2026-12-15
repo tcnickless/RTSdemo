@@ -73,6 +73,6 @@ Select a Builder and press **B** to place a Barracks (150 gold) or **F** to plac
 
 - **Kind of project:** HTML
 - **Upload:** `Riverhold-WebGL-itch.zip`
-- **Embed:** yes, viewport around 1600 x 900 (or fullscreen)
-- **Fullscreen button:** supported by itch.io player
+- **Embed:** yes, viewport **1280 x 720** (16:9; native UI reference is 1600 x 900, tested at 1280x720, 1366x768 and 1600x900)
+- **Fullscreen button:** enabled (recommended)
 - **Price:** free (or pay what you want)
